@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(80)
+  description String?  @db.Text
+  plants      Plant[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Plant {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(100)
+  species     String   @db.VarChar(120)
+  dateAcquired DateTime
+  waterEvery  Int
+  light       String   @db.VarChar(60)
+  notes       String?  @db.Text
+  lastWatered DateTime @default(now())
+  categoryId  Int
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([categoryId])
+  @@index([name])
+}
